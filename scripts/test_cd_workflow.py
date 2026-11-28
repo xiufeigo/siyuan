@@ -23,7 +23,7 @@ def job(name):
 
 
 def snapshot_command():
-    step = DESKTOP.split("      - name: Snapshot raw ARM editor runtime\n", 1)[1]
+    step = DESKTOP.split("      - name: Snapshot raw macOS runtime\n", 1)[1]
     command = step.split("        run: |\n", 1)[1].split("        working-directory:", 1)[0]
     return "\n".join(line[10:] for line in command.splitlines())
 
@@ -358,6 +358,10 @@ class CDWorkflowTests(unittest.TestCase):
             desktop = app / "stage/build/desktop/index.html"
             desktop.parent.mkdir(parents=True)
             desktop.write_text("fixture", encoding="utf-8")
+            for resource in ("build/markdown/index.html", "protyle/js/lute/lute.min.js"):
+                markdown = app / "stage" / resource
+                markdown.parent.mkdir(parents=True, exist_ok=True)
+                markdown.write_text("markdown fixture", encoding="utf-8")
             dependency = app / "node_modules/.pnpm/example/index.js"
             dependency.parent.mkdir(parents=True)
             dependency.write_text("fixture", encoding="utf-8")
@@ -370,21 +374,31 @@ class CDWorkflowTests(unittest.TestCase):
                 executable.write_text(f"#!/bin/sh\nprintf '%s\\n' '{value}'\n", encoding="utf-8")
                 executable.chmod(0o755)
             env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "RUNNER_TEMP": str(root / "temp"),
-                   "GITHUB_SHA": sha, "TESTING_REF": "b" * 40}
+                   "GITHUB_SHA": sha, "TESTING_REF": "b" * 40, "TARGET_OS": "darwin",
+                   "TARGET_ARCH": "arm64", "KERNEL_PATH": "../app/kernel-darwin-arm64/SiYuan-Kernel"}
+            (root / "kernel").mkdir()
             result = subprocess.run(["bash", "-euo", "pipefail", "-c", snapshot_command()], cwd=root,
                                     env=env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            runtime = root / "temp/editor-runtime"
+            runtime = root / "temp/desktop-runtime"
             with tarfile.open(runtime / "runtime.tar.gz") as archive:
                 self.assertTrue(archive.getmember("app/kernel-darwin-arm64/SiYuan-Kernel").mode & 0o111)
                 self.assertEqual(archive.getmember("app/node_modules/example").linkname, ".pnpm/example")
                 self.assertEqual(archive.extractfile("app/node_modules/.pnpm/example/index.js").read(), b"fixture")
+                self.assertEqual(archive.extractfile("app/stage/protyle/js/lute/lute.min.js").read(), b"markdown fixture")
+                self.assertNotIn("app/stage/build/markdown/vditor/dist/js/lute/lute.min.js", archive.getnames())
             check = ["shasum", "-a", "256", "--check", "SHA256SUMS"]
             self.assertEqual(subprocess.run(check, cwd=runtime, capture_output=True).returncode, 0)
             with (runtime / "runtime.tar.gz").open("ab") as archive:
                 archive.write(b"tampered")
             self.assertNotEqual(subprocess.run(check, cwd=runtime, capture_output=True).returncode, 0)
-            env["TESTING_REF"] = ""
+            duplicate = app / "stage/build/markdown/vditor/dist/js/lute/lute.min.js"
+            duplicate.parent.mkdir(parents=True)
+            duplicate.write_bytes(b"stale duplicate")
+            self.assertNotEqual(subprocess.run(["bash", "-euo", "pipefail", "-c", snapshot_command()],
+                                              cwd=root, env=env, capture_output=True).returncode, 0)
+            duplicate.unlink()
+            env["TARGET_ARCH"] = "unknown"
             self.assertNotEqual(subprocess.run(["bash", "-euo", "pipefail", "-c", snapshot_command()],
                                               cwd=root, env=env, capture_output=True).returncode, 0)
 
