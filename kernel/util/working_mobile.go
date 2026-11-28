@@ -27,7 +27,7 @@ func mobileServerPort(container string) string {
 }
 
 func BootMobile(container, appDir, workspaceBaseDir, lang string) {
-	IncBootProgress(3, BootL10n(299, "Booting kernel..."))
+	IncBootProgress(3, BootStageStarting)
 	initMime()
 	initHttpClient()
 	Container = container

@@ -152,7 +152,10 @@ const kernelPortFiles = [
     {file: path.join("app", "src", "main", "java", "org", "b3log", "siyuan", "MainActivity.java"), required: true},
     {file: path.join("app", "src", "main", "java", "org", "b3log", "siyuan", "Utils.java"), required: true},
     {file: path.join("app", "src", "main", "java", "org", "b3log", "siyuan", "JSAndroid.java"), required: true},
+    // v3.8.12 起剪贴板图片只接受本机内核源站。旧壳没有这个文件时跳过。
+    {file: path.join("app", "src", "main", "java", "org", "b3log", "siyuan", "ClipboardImagePolicy.java"), required: false},
     {file: path.join("app", "src", "test", "java", "org", "b3log", "siyuan", "AssetDownloadTest.java"), required: false},
+    {file: path.join("app", "src", "test", "java", "org", "b3log", "siyuan", "ClipboardImagePolicyTest.java"), required: false},
 ];
 
 function replaceExact(content, from, to, file) {

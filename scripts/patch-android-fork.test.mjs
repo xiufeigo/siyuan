@@ -83,6 +83,10 @@ private static final int SIYUAN_WEBVIEW_PORT = ${OFFICIAL_KERNEL_PORT};
         `package ${OFFICIAL_APPLICATION_ID};\nif (url.startsWith("http://127.0.0.1:${OFFICIAL_KERNEL_PORT}/assets/")) {\n`);
     fixture(androidDir, join("app", "src", "test", "java", "org", "b3log", "siyuan", "AssetDownloadTest.java"),
         `check("assets/movie.mp4", "http://127.0.0.1:${OFFICIAL_KERNEL_PORT}/assets/movie.mp4");\n`);
+    fixture(androidDir, join("app", "src", "main", "java", "org", "b3log", "siyuan", "ClipboardImagePolicy.java"),
+        `static final String ORIGIN = "http://127.0.0.1:${OFFICIAL_KERNEL_PORT}";\n&& uri.getPort() == ${OFFICIAL_KERNEL_PORT}\n`);
+    fixture(androidDir, join("app", "src", "test", "java", "org", "b3log", "siyuan", "ClipboardImagePolicyTest.java"),
+        `"https://127.0.0.1:${OFFICIAL_KERNEL_PORT}"\n`);
     return androidDir;
 };
 
@@ -147,11 +151,13 @@ test("patches official Android identity and kernel port without renaming Java pa
         join("app", "build.gradle"),
         join("app", "src", "main", "AndroidManifest.xml"),
         join("app", "src", "main", "res", "xml", "shortcuts.xml"),
+        join("app", "src", "main", "java", "org", "b3log", "siyuan", "ClipboardImagePolicy.java"),
         join("app", "src", "main", "java", "org", "b3log", "siyuan", "JSAndroid.java"),
         join("app", "src", "main", "java", "org", "b3log", "siyuan", "MainActivity.java"),
         join("app", "src", "main", "java", "org", "b3log", "siyuan", "SystemBars.java"),
         join("app", "src", "main", "java", "org", "b3log", "siyuan", "Utils.java"),
         join("app", "src", "test", "java", "org", "b3log", "siyuan", "AssetDownloadTest.java"),
+        join("app", "src", "test", "java", "org", "b3log", "siyuan", "ClipboardImagePolicyTest.java"),
         join("scripts", "verify-build.gradle"),
     ].sort());
 
@@ -185,6 +191,14 @@ test("patches official Android identity and kernel port without renaming Java pa
     const assetTest = readFileSync(join(androidDir, "app", "src", "test", "java", "org", "b3log", "siyuan", "AssetDownloadTest.java"), "utf8");
     assert.match(assetTest, new RegExp(ANDROID_KERNEL_PORT));
     assert.doesNotMatch(assetTest, new RegExp(OFFICIAL_KERNEL_PORT));
+    for (const relative of [
+        join("app", "src", "main", "java", "org", "b3log", "siyuan", "ClipboardImagePolicy.java"),
+        join("app", "src", "test", "java", "org", "b3log", "siyuan", "ClipboardImagePolicyTest.java"),
+    ]) {
+        const source = readFileSync(join(androidDir, relative), "utf8");
+        assert.match(source, new RegExp(ANDROID_KERNEL_PORT));
+        assert.doesNotMatch(source, new RegExp(OFFICIAL_KERNEL_PORT));
+    }
 
     const systemBars = readFileSync(join(androidDir, "app", "src", "main", "java", "org", "b3log", "siyuan", "SystemBars.java"), "utf8");
     assert.match(systemBars, /Type\.statusBars\(\) \| WindowInsetsCompat\.Type\.captionBar\(\)/);
@@ -330,10 +344,12 @@ test("writes the fork versionName and bumps versionCode", (t) => {
 
 test("verify-version accepts the stable upstream Android versionName", (t) => {
     const androidDir = officialProject(t);
+    const {upstream, isFork} = forkVersionParts(readForkVersion());
+    assert.equal(isFork, true);
     fixture(androidDir, "build.gradle", `buildscript {
     ext {
-        siyuanVersionCode = 458
-        siyuanVersionName = "3.8.9"
+        siyuanVersionCode = 496
+        siyuanVersionName = "${upstream}"
     }
 }
 `);
@@ -343,7 +359,7 @@ test("verify-version accepts the stable upstream Android versionName", (t) => {
         `--android-dir=${androidDir}`,
         "--verify-version",
     ], {encoding: "utf8", windowsHide: true});
-    assert.match(output, /3\.8\.9/);
+    assert.match(output, new RegExp(upstream.replace(/\./g, "\\.")));
     assert.doesNotMatch(output, /alpha|beta|rc/i);
 });
 
