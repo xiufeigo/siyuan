@@ -1,0 +1,20 @@
+ts	phase	decision	why	evidence	result
+2026-12-05T16:43:54Z	frame	把第一版收成内存笔记本壳，桌面 crate 同时当 Windows 入口，Android 单独打 APK	Rune 已有 Windows 窗口和 Android RuneActivity。重写 Go 内核超出这一步能验证的范围	clients/rune/README.md	open
+2026-12-05T16:43:54Z	frame	分支用 cursor/rune-fbd7，不直接叫 rune	云端分支名必须带 cursor/ 前缀和 -fbd7 后缀	git branch	open
+2026-12-05T16:43:54Z	design	窄布局看窗口宽度 720 点，不看操作系统	同一份视图要在手机和 Windows 窗口上切换，宽度是两边都有的信号	clients/rune/shell/src/view.rs	open
+2026-12-05T17:06:50Z	shell	记下段落前先分配编号，再写入文档	同时借文档和计数器过不了借用检查	clients/rune/shell/src/model.rs	tests green
+2026-12-05T17:06:50Z	shell	无头测试里手动装上窗口的 on_key	Runtime::new 不会带上 AppSpec 的按键回调，Escape 第一次没回到资料库	clients/rune/shell/src/view.rs	6 tests passed
+2026-12-05T17:06:50Z	snap	用 1100x720 和 360x800 各出一张无头图	宽窗口应看到资料库和空正文，窄窗口打开文档后应看到返回和段落	/opt/cursor/artifacts/siyuan-rune-desktop.png	SNAP_OK
+2026-12-05T17:06:50Z	android	打出 arm64 调试 APK 并用 apksigner 校验	d8 对 Kotlin 2.5 元数据报了警告，类和 JNI_OnLoad 仍在包里	target/android/siyuan-rune-android/arm64-v8a/siyuan-rune-android-arm64-v8a.apk	verified v2 and v3
+2026-12-05T17:06:50Z	windows	用 MinGW 链出 siyuan-rune.exe	这台机器没有 MSVC。GNU 目标能链过，说明桌面 crate 能出 Windows 程序。调试体积 740MB，不是发布体积	target/x86_64-pc-windows-gnu/debug/siyuan-rune.exe	PE32+ WIN_BUILD_OK
+2026-12-05T17:06:50Z	scope	不接 Go 内核，不改现有 Electron 和 Android 工程	第一版要先证明同一份视图能在两边跑起来	clients/rune/README.md	open
+2026-12-05T17:06:59Z	snap	手机宽度的无头图在另一张文件里	上一行只写了桌面图的路径	/opt/cursor/artifacts/siyuan-rune-phone.png	SNAP_OK
+2026-12-05T17:24:39Z	review	宽窗口的 Escape 不再改返回栈	评审指出宽窗口按返回会把文档藏起来，缩窄后才暴露	clients/rune/shell/src/view.rs	wide_escape test passed
+2026-12-05T17:24:39Z	review	可点控件至少 48 点高，记下至少 48 点宽	手机上原先只有文字那么高	clients/rune/shell/src/view.rs	press target test passed
+2026-12-05T17:24:39Z	review	Windows 可执行文件改成 GUI 子系统，Android 链接 API 26，调试签名保持同一把钥匙	评审量过控制台子系统、ELF API 35，以及每次重建签名都变	scripts/android-apk.sh	Subsystem Windows GUI, note API 26, APK verify ok
+2026-12-06T06:02:05Z	chrome	界面尺寸改跟官方默认外观，不再用 48 点的统一热区	用户要求跟官方应用 1:1。桌面列表行高 28，停靠项 40 里的 26 点图标，手机列表 40，手机顶栏和底栏 48	appearance/themes/daylight/theme.css	geometry tests passed
+2026-12-06T06:47:34Z	chrome	页签留在灰色顶带，白色正文和文档树顶对齐	上一版把页签包进白色正文列，正文列比文档树高出 42 点	app/src/assets/scss/util/_reset.scss	editor card y matches library
+2026-12-06T07:16:58Z	release	Rune 发布版本定为 0.1.0.1-rune，标签不带 v 以免触发内核 CD	Cargo 版本必须是 semver，安装包版本写在 VERSION 和清单里。v0.1.0.1-rune 会命中 cd.yml 的 v*.*.*.*	clients/rune/VERSION	pending build
+2026-12-06T07:18:00Z	release	安装包文件名用 siyuan-rune 前缀	版本号已经带 -rune，包名再带一次，避免和官方 siyuan 包混在一起	.github/workflows/rune-release.yml	filenames siyuan-rune-0.1.0.1-rune
+2026-12-06T07:25:00Z	release	Android 发布任务用镜像里的 SDK	setup-android 会安装已下架的 tools 包并失败。cd.yml 直接调用镜像里的 sdkmanager	.github/workflows/rune-release.yml	same sdkmanager path as cd.yml
+2026-12-06T07:37:00Z	release	发布任务先检出仓库再创建 Release	gh release create 要读 git 远程。没有检出时它报 not a git repository	.github/workflows/rune-release.yml	checkout before gh
