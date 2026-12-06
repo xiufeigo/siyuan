@@ -25,14 +25,14 @@ cargo run -p siyuan-rune -- --snap phone.png --size 360x800 --scene open
 
 ## 打 Android 包
 
-主机需要 Android SDK、NDK、`kotlinc` 和 `keytool`。下面的脚本读取 `Cargo.toml` 里的 Rune rev，下载该 rev 的 `dev.rune` Kotlin 宿主，再打调试 APK。
+主机需要 Android SDK、NDK、`kotlinc` 和 `keytool`。下面的脚本读取 `Cargo.toml` 里的 Rune rev，下载该 rev 的 `dev.rune` Kotlin 宿主，再打 APK。发布版加上 `--release`，文件名带 `VERSION` 里的版本号。
 
 ```sh
 scripts/android-apk.sh --abi arm64-v8a
-scripts/android-apk.sh --abi x86_64
+scripts/android-apk.sh --release --abi arm64-v8a
 ```
 
-APK 在 `target/android/siyuan-rune-android/<abi>/`。包名是 `org.b3log.siyuan.rune`。
+APK 在 `target/android/siyuan-rune-android/<abi>/`。包名是 `org.b3log.siyuan.rune`。当前发布版本是 `0.1.0.1-rune`。Windows 发布包在 `clients/rune` 下执行 `cargo build --release -p siyuan-rune --target x86_64-pc-windows-gnu`。
 
 ## 检查
 

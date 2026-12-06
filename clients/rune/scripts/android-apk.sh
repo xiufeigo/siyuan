@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# 为 siyuan-rune-android 打调试 APK。不使用 Gradle。
-# 用法: scripts/android-apk.sh [--abi arm64-v8a|x86_64]
+# 为 siyuan-rune-android 打 APK。不使用 Gradle。
+# 用法: scripts/android-apk.sh [--release] [--abi arm64-v8a|x86_64]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ABI="x86_64"
+PROFILE="debug"
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
 		--abi)
 			shift
 			ABI="$1"
+			;;
+		--release)
+			PROFILE="release"
 			;;
 		--help|-h)
 			sed -n '2,3p' "$0"
@@ -83,10 +87,14 @@ export "CARGO_TARGET_${TARGET_UPPER}_LINKER=$CC_PATH"
 
 PKG="siyuan-rune-android"
 LIB_STEM="${PKG//-/_}"
-echo "Building $PKG ($TARGET, rev $REV)..."
-cargo build --manifest-path "$ROOT/Cargo.toml" --target "$TARGET" -p "$PKG"
+echo "Building $PKG ($TARGET, $PROFILE, rev $REV)..."
+if [ "$PROFILE" = "release" ]; then
+	cargo build --manifest-path "$ROOT/Cargo.toml" --target "$TARGET" -p "$PKG" --release
+else
+	cargo build --manifest-path "$ROOT/Cargo.toml" --target "$TARGET" -p "$PKG"
+fi
 
-SO_PATH="$ROOT/target/$TARGET/debug/lib${LIB_STEM}.so"
+SO_PATH="$ROOT/target/$TARGET/$PROFILE/lib${LIB_STEM}.so"
 if [ ! -f "$SO_PATH" ]; then
 	echo "missing $SO_PATH" >&2
 	exit 1
@@ -141,7 +149,12 @@ if [ ! -f "$KEYSTORE" ]; then
 		-alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
 		-dname "CN=SiYuan Rune Debug,O=SiYuan,C=CN" >/dev/null 2>&1
 fi
-APK="$OUT/${PKG}-${ABI}.apk"
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+if [ "$PROFILE" = "release" ]; then
+	APK="$OUT/siyuan-${VERSION}-${ABI}.apk"
+else
+	APK="$OUT/${PKG}-${ABI}.apk"
+fi
 "$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
 	--out "$APK" "$OUT/aligned.apk"
 echo "Built APK: $APK"
