@@ -300,19 +300,20 @@ fn closed_notebooks(palette: &Palette, list_h: f32) -> El {
     )
 }
 
+/// 页签留在顶上的灰色带里。白色正文和两侧面板从同一高度开始。
 fn center(app: &App, palette: &Palette) -> El {
-    let mut column = col()
-        .h_full()
-        .radius(PANEL_RADIUS)
-        .clip_rounded(PANEL_RADIUS)
-        .fill(palette.background)
-        .child(tab_bar(app, palette));
-    if app.open_doc.is_some() {
-        column = column.child(doc_body(app, palette).key("editor").grow(1.0).min_h(0.0));
+    let body = if app.open_doc.is_some() {
+        doc_body(app, palette).key("editor")
     } else {
-        column = column.child(empty_editor(palette).grow(1.0));
-    }
-    column
+        empty_editor(palette)
+    };
+    col().h_full().child(tab_bar(app, palette)).child(
+        body.grow(1.0)
+            .min_h(0.0)
+            .radius(PANEL_RADIUS)
+            .clip_rounded(PANEL_RADIUS)
+            .fill(palette.background),
+    )
 }
 
 fn tab_bar(app: &App, palette: &Palette) -> El {
@@ -961,9 +962,23 @@ mod tests {
         assert!(near(library[1], TOP_BAND), "file tree y {}", library[1]);
         assert!(near(dock[2], DOCK_W));
         assert!(near(dock[1], TOP_BAND));
+        let editor = box_of(&runtime, "empty");
         assert!(near(tab[0], DOCK_W + FILE_W + GAP), "tab x {}", tab[0]);
         assert!(near(tab[1], 0.0));
         assert!(near(tab[3], TOP_BAND));
+        assert!(near(editor[1], TOP_BAND), "editor card y {}", editor[1]);
+        assert!(
+            near(editor[1], library[1]),
+            "editor {} library {}",
+            editor[1],
+            library[1]
+        );
+        assert!(
+            near(editor[1] + editor[3], library[1] + library[3]),
+            "editor bottom {} library bottom {}",
+            editor[1] + editor[3],
+            library[1] + library[3]
+        );
         assert!(near(status[3], STATUS_H));
         assert!(near(status[1] + status[3], 720.0));
         assert!(
@@ -1017,6 +1032,9 @@ mod tests {
         assert_eq!(runtime.state.pane, Pane::Document);
         assert!(runtime.find("library").is_some());
         assert!(runtime.find("block-1").is_some());
+        let library = box_of(&runtime, "library");
+        let editor = box_of(&runtime, "editor");
+        assert!(near(editor[1], library[1]), "open editor {}", editor[1]);
     }
 
     #[test]
