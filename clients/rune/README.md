@@ -32,7 +32,7 @@ scripts/android-apk.sh --abi arm64-v8a
 scripts/android-apk.sh --release --abi arm64-v8a
 ```
 
-APK 在 `target/android/siyuan-rune-android/<abi>/`。包名是 `org.b3log.siyuan.rune`。当前发布版本是 `0.1.0.1-rune`。Windows 发布包在 `clients/rune` 下执行 `cargo build --release -p siyuan-rune --target x86_64-pc-windows-gnu`。
+APK 在 `target/android/siyuan-rune-android/<abi>/`。Android 应用 id 是 `org.b3log.siyuan.rune`，安装包文件名是 `siyuan-rune-<version>`。当前发布版本是 `0.1.0.1-rune`。Windows 发布包在 `clients/rune` 下执行 `cargo build --release -p siyuan-rune --target x86_64-pc-windows-gnu`，产物再命名为 `siyuan-rune-<version>-win.exe`。
 
 ## 检查
 

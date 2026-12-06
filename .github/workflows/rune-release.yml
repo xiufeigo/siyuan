@@ -51,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: rune-android
-          path: clients/rune/target/android/siyuan-rune-android/arm64-v8a/siyuan-*-arm64-v8a.apk
+          path: clients/rune/target/android/siyuan-rune-android/arm64-v8a/siyuan-rune-*-arm64-v8a.apk
           if-no-files-found: error
 
   publish:
@@ -74,11 +74,11 @@ jobs:
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
           mkdir -p release-assets
-          cp windows/siyuan-rune.exe "release-assets/siyuan-${TAG}-win.exe"
-          cp android/siyuan-*-arm64-v8a.apk "release-assets/siyuan-${TAG}.apk"
+          cp windows/siyuan-rune.exe "release-assets/siyuan-rune-${TAG}-win.exe"
+          cp android/siyuan-rune-*-arm64-v8a.apk "release-assets/siyuan-rune-${TAG}.apk"
           (
             cd release-assets
-            sha256sum "siyuan-${TAG}-win.exe" "siyuan-${TAG}.apk" > SHA256SUMS.txt
+            sha256sum "siyuan-rune-${TAG}-win.exe" "siyuan-rune-${TAG}.apk" > SHA256SUMS.txt
             sha256sum --check SHA256SUMS.txt
           )
           gh release create "$TAG" \

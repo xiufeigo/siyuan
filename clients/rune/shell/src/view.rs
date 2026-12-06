@@ -14,7 +14,7 @@ pub fn spec() -> AppSpec<App> {
     AppSpec {
         on_key: Some(on_key),
         scenes: &[("open", |app| app.open(DocId(1)))],
-        ..AppSpec::new("思源", (1100.0, 720.0), App::sample, view)
+        ..AppSpec::new("思源-rune", (1100.0, 720.0), App::sample, view)
     }
 }
 

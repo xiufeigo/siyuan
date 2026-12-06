@@ -15,3 +15,4 @@ ts	phase	decision	why	evidence	result
 2026-12-06T06:02:05Z	chrome	界面尺寸改跟官方默认外观，不再用 48 点的统一热区	用户要求跟官方应用 1:1。桌面列表行高 28，停靠项 40 里的 26 点图标，手机列表 40，手机顶栏和底栏 48	appearance/themes/daylight/theme.css	geometry tests passed
 2026-12-06T06:47:34Z	chrome	页签留在灰色顶带，白色正文和文档树顶对齐	上一版把页签包进白色正文列，正文列比文档树高出 42 点	app/src/assets/scss/util/_reset.scss	editor card y matches library
 2026-12-06T07:16:58Z	release	Rune 发布版本定为 0.1.0.1-rune，标签不带 v 以免触发内核 CD	Cargo 版本必须是 semver，安装包版本写在 VERSION 和清单里。v0.1.0.1-rune 会命中 cd.yml 的 v*.*.*.*	clients/rune/VERSION	pending build
+2026-12-06T07:18:00Z	release	安装包文件名用 siyuan-rune 前缀	版本号已经带 -rune，包名再带一次，避免和官方 siyuan 包混在一起	.github/workflows/rune-release.yml	filenames siyuan-rune-0.1.0.1-rune

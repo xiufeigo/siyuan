@@ -151,7 +151,7 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 if [ "$PROFILE" = "release" ]; then
-	APK="$OUT/siyuan-${VERSION}-${ABI}.apk"
+	APK="$OUT/siyuan-rune-${VERSION}-${ABI}.apk"
 else
 	APK="$OUT/${PKG}-${ABI}.apk"
 fi
