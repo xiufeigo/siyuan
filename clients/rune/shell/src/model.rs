@@ -32,11 +32,69 @@ pub struct Notebook {
     pub docs: Vec<Doc>,
 }
 
-/// 窄窗口的返回栈。宽窗口同时显示资料库和正文，不读这个值。
+/// 窄窗口的返回栈。宽窗口同时显示文档树和正文，不读这个值。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pane {
     Library,
     Document,
+}
+
+/// 官方停靠栏。左右两组不能混放，宽度跟空布局里记下的 size 一致。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DockId {
+    File,
+    Outline,
+    Inbox,
+    Bookmark,
+    Tag,
+    Agent,
+    Graph,
+    GlobalGraph,
+    Backlink,
+}
+
+impl DockId {
+    pub fn is_left(self) -> bool {
+        matches!(
+            self,
+            DockId::File | DockId::Outline | DockId::Inbox | DockId::Bookmark | DockId::Tag
+        )
+    }
+
+    pub fn width(self) -> f32 {
+        match self {
+            DockId::File | DockId::Outline | DockId::Bookmark | DockId::Tag => crate::theme::FILE_W,
+            _ => crate::theme::SIDE_W,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            DockId::File => "文档",
+            DockId::Outline => "大纲",
+            DockId::Inbox => "收集箱",
+            DockId::Bookmark => "书签",
+            DockId::Tag => "标签",
+            DockId::Agent => "智能体",
+            DockId::Graph => "关系图",
+            DockId::GlobalGraph => "全局关系图",
+            DockId::Backlink => "反向链接",
+        }
+    }
+
+    pub fn key(self) -> &'static str {
+        match self {
+            DockId::File => "file",
+            DockId::Outline => "outline",
+            DockId::Inbox => "inbox",
+            DockId::Bookmark => "bookmark",
+            DockId::Tag => "tag",
+            DockId::Agent => "agent",
+            DockId::Graph => "graph",
+            DockId::GlobalGraph => "global-graph",
+            DockId::Backlink => "backlink",
+        }
+    }
 }
 
 /// 进程内的笔记本，不读内核数据目录。`draft` 是正文底部还没记下的段落。
@@ -45,6 +103,10 @@ pub struct App {
     pub selected: NotebookId,
     pub open_doc: Option<DocId>,
     pub pane: Pane,
+    pub left_dock: Option<DockId>,
+    pub right_dock: Option<DockId>,
+    pub show_rails: bool,
+    pub side_tab: DockId,
     next_doc: u32,
     next_block: u32,
     pub draft: TextEdit,
@@ -80,6 +142,10 @@ impl App {
             selected: NotebookId(1),
             open_doc: None,
             pane: Pane::Library,
+            left_dock: Some(DockId::File),
+            right_dock: None,
+            show_rails: true,
+            side_tab: DockId::File,
             next_doc: 3,
             next_block: 3,
             draft: TextEdit::new(""),
@@ -131,6 +197,24 @@ impl App {
     }
 
     pub fn back(&mut self) {
+        self.pane = Pane::Library;
+    }
+
+    pub fn toggle_dock(&mut self, id: DockId) {
+        let slot = if id.is_left() {
+            &mut self.left_dock
+        } else {
+            &mut self.right_dock
+        };
+        *slot = if *slot == Some(id) { None } else { Some(id) };
+    }
+
+    pub fn toggle_rails(&mut self) {
+        self.show_rails = !self.show_rails;
+    }
+
+    pub fn show_side(&mut self, id: DockId) {
+        self.side_tab = id;
         self.pane = Pane::Library;
     }
 

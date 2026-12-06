@@ -12,3 +12,4 @@ ts	phase	decision	why	evidence	result
 2026-12-05T17:24:39Z	review	宽窗口的 Escape 不再改返回栈	评审指出宽窗口按返回会把文档藏起来，缩窄后才暴露	clients/rune/shell/src/view.rs	wide_escape test passed
 2026-12-05T17:24:39Z	review	可点控件至少 48 点高，记下至少 48 点宽	手机上原先只有文字那么高	clients/rune/shell/src/view.rs	press target test passed
 2026-12-05T17:24:39Z	review	Windows 可执行文件改成 GUI 子系统，Android 链接 API 26，调试签名保持同一把钥匙	评审量过控制台子系统、ELF API 35，以及每次重建签名都变	scripts/android-apk.sh	Subsystem Windows GUI, note API 26, APK verify ok
+2026-12-06T06:02:05Z	chrome	界面尺寸改跟官方默认外观，不再用 48 点的统一热区	用户要求跟官方应用 1:1。桌面列表行高 28，停靠项 40 里的 26 点图标，手机列表 40，手机顶栏和底栏 48	appearance/themes/daylight/theme.css	geometry tests passed
