@@ -1,6 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["shell", "desktop", "android"]
+members = [
+    "crates/kernel-client",
+    "crates/model",
+    "crates/editor",
+    "crates/ui",
+    "crates/testkit",
+    "desktop",
+    "android",
+]
 
 [workspace.package]
 edition = "2024"
@@ -8,17 +16,17 @@ license = "AGPL-3.0-or-later"
 publish = false
 
 [workspace.dependencies]
-rune = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
+rune = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
 
 # Cargo 不继承依赖里的 [patch.crates-io]。版本必须和上面的 rune rev 相同。
 # 名单来自该 rev 的根 Cargo.toml。scripts/check_pins.py 核对这两件事。
 [patch.crates-io]
-wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-naga = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-winit = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-sctk-adwaita = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-parley_engine = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-accesskit_atspi_common = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-accesskit_unix = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
-accesskit_macos = { git = "https://github.com/anomalyco/rune", rev = "c3a8473772204814c96a0ed9a42609b9a5828e39" }
+wgpu-hal = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+naga = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+winit = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+sctk-adwaita = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+parley_engine = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+accesskit_windows = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+accesskit_atspi_common = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+accesskit_unix = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }
+accesskit_macos = { git = "https://github.com/xiufeigo/rune", rev = "bfff4b2b7a1879860977ad97315d322932b48085" }

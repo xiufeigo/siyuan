@@ -1,0 +1,58 @@
+name: Rune CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - rune
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Rust checks and tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check dependency pins
+        run: python clients/rune/scripts/check_pins.py
+      - name: Check formatting
+        working-directory: clients/rune
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: clients/rune
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test workspace
+        working-directory: clients/rune
+        run: cargo test --workspace
+
+  real-kernel:
+    name: Real kernel closed loop
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: kernel/go.mod
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libxkbcommon-dev libwayland-dev
+      - name: Build isolated kernel
+        working-directory: kernel
+        env:
+          CGO_ENABLED: "1"
+        run: go build -tags "fts5 sqlcipher" -o "$RUNNER_TEMP/siyuan-kernel" .
+      - name: Run ignored kernel smoke test
+        working-directory: clients/rune
+        env:
+          SIYUAN_KERNEL_BIN: ${{ runner.temp }}/siyuan-kernel
+          SIYUAN_KERNEL_PORT: "16871"
+          SIYUAN_KERNEL_WD: ${{ github.workspace }}/app
+        run: cargo test -p siyuan-kernel-client --test kernel_smoke -- --ignored --nocapture

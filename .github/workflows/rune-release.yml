@@ -17,11 +17,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build release executable
         working-directory: clients/rune
-        run: cargo build --release -p siyuan-rune
+        run: cargo build --release -p siyuan-rune --target x86_64-pc-windows-msvc
       - uses: actions/upload-artifact@v7
         with:
           name: rune-windows
-          path: clients/rune/target/release/siyuan-rune.exe
+          path: clients/rune/target/x86_64-pc-windows-msvc/release/siyuan-rune.exe
           if-no-files-found: error
 
   android:

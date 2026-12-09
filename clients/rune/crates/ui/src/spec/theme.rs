@@ -1,5 +1,5 @@
-use rune::tok::TextStyle;
 use rune::Color;
+use rune::tok::TextStyle;
 
 /// 官方默认密度。这些数是样式里的回退值。
 pub const SPLIT_MIN_WIDTH: f32 = 720.0;
@@ -7,6 +7,10 @@ pub const SPLIT_MIN_WIDTH: f32 = 720.0;
 pub const TOP_BAND: f32 = 42.0;
 /// `--b3-ui-dock-width`。
 pub const DOCK_W: f32 = 42.0;
+/// 官方 dock 项高度。
+pub const DOCK_ITEM_HEIGHT: f32 = 40.0;
+/// 官方 dock 图标尺寸。
+pub const DOCK_ICON_SIZE: f32 = 26.0;
 /// `--b3-layout-space`。
 pub const GAP: f32 = 4.0;
 /// `--b3-ui-status-height`。
@@ -116,4 +120,15 @@ pub fn rgb(r: u8, g: u8, b: u8) -> Color {
 
 pub fn rgba(r: u8, g: u8, b: u8, a: f32) -> Color {
     rgb(r, g, b).alpha(a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DOCK_ICON_SIZE, DOCK_ITEM_HEIGHT};
+
+    #[test]
+    fn dock_geometry_matches_the_official_metrics() {
+        assert_eq!(DOCK_ITEM_HEIGHT, 40.0);
+        assert_eq!(DOCK_ICON_SIZE, 26.0);
+    }
 }

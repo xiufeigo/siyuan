@@ -10,7 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 rune = { workspace = true }
-siyuan-shell = { path = "../shell" }
+siyuan-ui = { path = "../crates/ui" }
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -7,5 +7,7 @@ app/stage/protyle/** linguist-vendored
 *.scss text eol=lf
 *.ts   text eol=lf
 *.go   text eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
 /kernel/memory/testdata/*.md text eol=lf
 /scripts/docker-onnx-build.sh text eol=lf

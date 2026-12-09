@@ -17,7 +17,7 @@ EXPECTED_PATCHES = [
     "wgpu-hal",
     "winit",
 ]
-REV = re.compile(r'git = "https://github.com/anomalyco/rune", rev = "([0-9a-f]{40})"')
+REV = re.compile(r'git = "https://github.com/xiufeigo/rune", rev = "([0-9a-f]{40})"')
 
 
 def code_of(line: str) -> str:

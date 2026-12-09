@@ -1,5 +1,5 @@
 pub fn start() {
-    rune::App::new(siyuan_shell::spec()).run();
+    rune::App::new(siyuan_ui::spec()).run();
 }
 
 rune::android_main!(start);
