@@ -6,7 +6,7 @@ on:
       - '*-alpha*'
       - '*-beta*'
       - '*-rc*'
-      # 本 fork 的四段正式版标签（如 v3.8.12.1）同样走 Android CD。
+      # 本 fork 的四段正式版标签（如 v3.9.0.1）同样走 Android CD。
       - 'v*.*.*.*'
   workflow_dispatch:
 
@@ -48,7 +48,7 @@ jobs:
 
       - name: Resolve stable siyuan-android ref
         id: android_ref
-        # 从 package.json 推导上游三段稳定标签（3.8.12.1 → v3.8.12）。禁止检出 main、dev 或 alpha/beta/rc。
+        # 从 package.json 推导上游三段稳定标签（3.9.0.1 → v3.9.0）。禁止检出 main、dev 或 alpha/beta/rc。
         shell: bash
         run: |
           REF=$(node "${{ github.workspace }}/scripts/patch-android-fork.mjs" --android-ref)
@@ -68,7 +68,7 @@ jobs:
 
       - name: Verify siyuan-android version
         id: android_version
-        # 官方 siyuan-android 的 siyuanVersionName 对齐上游三段版本。本 fork 可使用第四段补丁号（如 3.8.12.1），
+        # 官方 siyuan-android 的 siyuanVersionName 对齐上游三段版本。本 fork 可使用第四段补丁号（如 3.9.0.1），
         # 校验通过后由 patch-android-fork 把 versionName 写成 package.json 版本。
         # android_ref 输出已验证的稳定标签对应提交，供 build_android 再次检出。
         run: |
@@ -141,7 +141,10 @@ jobs:
       - name: Test CD workflow safeguards
         id: test_cd_workflow_safeguards
         continue-on-error: true
-        run: python -m unittest discover -s scripts -p "test_cd_workflow.py"
+        shell: bash
+        run: |
+          python -m unittest discover -s scripts -p "test_cd_workflow.py"
+          python -m unittest discover -s scripts -p "test_cd_retry.py"
       - name: Test workflow outcome reporting
         id: workflow_report_tests
         continue-on-error: true
@@ -476,11 +479,12 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x ./gradlew
+          retry="$GITHUB_WORKSPACE/go/src/github.com/$GITHUB_REPOSITORY/scripts/cd-retry.py"
           # 新版 Android 工程验证所有渠道；固定到旧提交的构建仍可使用原有流程。
           if [ -f scripts/verify-build.gradle ]; then
-            ./gradlew --init-script scripts/verify-build.gradle :app:verifyBuildConfiguration
+            python3 "$retry" android ./gradlew --init-script scripts/verify-build.gradle :app:verifyBuildConfiguration
           fi
-          ./gradlew assembleOfficialRelease
+          python3 "$retry" android ./gradlew assembleOfficialRelease
           cd app/build/outputs/apk/official/release
           mv siyuan-*-official-release.apk siyuan-${{ needs.prepare.outputs.version }}.apk
         working-directory: ${{ github.workspace }}/siyuan-android
