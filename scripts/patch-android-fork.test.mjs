@@ -211,6 +211,29 @@ test("patches official Android identity and kernel port without renaming Java pa
     assert.match(main, /bootWebView\.requestApplyInsets\(\);/);
 });
 
+test("reapplies insets after the v3.9.0 main page enables navigation overlay", (t) => {
+    const androidDir = officialProject(t);
+    const mainPath = join(androidDir, "app", "src", "main", "java", "org", "b3log", "siyuan", "MainActivity.java");
+    const main = readFileSync(mainPath, "utf8").replace(
+        `            public void onPageFinished(WebView view, String url) {
+                if (view != webView) {
+                    return;
+                }
+                if (null != url && url.contains("/stage/build/")) {`,
+        `            public void onPageFinished(WebView view, String url) {
+                if (view != webView) {
+                    return;
+                }
+                if (keyboardWorkaround != null) keyboardWorkaround.enableNavigationOverlay(view);
+                if (null != url && url.contains("/stage/build/")) {`,
+    );
+    writeFileSync(mainPath, main);
+    patchAndroidFork(androidDir);
+    const patched = readFileSync(mainPath, "utf8");
+    assert.match(patched, /view\.requestApplyInsets\(\);\n\s*if \(keyboardWorkaround != null\) keyboardWorkaround\.enableNavigationOverlay\(view\);/);
+    assert.equal(patchAndroidFork(androidDir).length, 0);
+});
+
 test("re-running the patch is idempotent", (t) => {
     const androidDir = officialProject(t);
     patchAndroidFork(androidDir);

@@ -35,12 +35,12 @@ var Mode = "prod"
 // SystemTempDir 保存工作空间初始化重定向之前的系统临时目录。
 var SystemTempDir = os.TempDir()
 
-const Ver = "3.8.12.1"
+const Ver = "3.9.0.1"
 
 // forkReleaseVerPattern 匹配本 fork 的四段正式版，第四段为补丁号。
 var forkReleaseVerPattern = regexp.MustCompile(`^(\d+\.\d+\.\d+)\.(\d+)$`)
 
-// ParseAppVer 把应用版本规范成可比较的 semver。四段 fork 补丁号（如 3.8.12.1）的前三段对齐上游正式版。
+// ParseAppVer 把应用版本规范成可比较的 semver。四段 fork 补丁号（如 3.9.0.1）的前三段对齐上游正式版。
 func ParseAppVer(ver string) (canonical string, forkPatch int, ok bool) {
 	ver = strings.TrimPrefix(strings.TrimSpace(ver), "v")
 	if matches := forkReleaseVerPattern.FindStringSubmatch(ver); matches != nil {

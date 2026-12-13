@@ -270,6 +270,22 @@ const EDGE_TO_EDGE_ON_PAGE_FINISHED = `            public void onPageFinished(We
                 view.requestApplyInsets();
                 if (null != url && url.contains("/stage/build/")) {`;
 
+// v3.9.0 主界面在判断 stage 页面之前先启用导航栏覆盖。两种写法都在页面加载后再申请一次 inset。
+const OFFICIAL_ON_PAGE_FINISHED_OVERLAY = `            public void onPageFinished(WebView view, String url) {
+                if (view != webView) {
+                    return;
+                }
+                if (keyboardWorkaround != null) keyboardWorkaround.enableNavigationOverlay(view);
+                if (null != url && url.contains("/stage/build/")) {`;
+
+const EDGE_TO_EDGE_ON_PAGE_FINISHED_OVERLAY = `            public void onPageFinished(WebView view, String url) {
+                if (view != webView) {
+                    return;
+                }
+                view.requestApplyInsets();
+                if (keyboardWorkaround != null) keyboardWorkaround.enableNavigationOverlay(view);
+                if (null != url && url.contains("/stage/build/")) {`;
+
 const OFFICIAL_BOOT_WEBVIEW_CLIENT = `            bootWebView.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(final WebView view, final WebResourceRequest request) {`;
@@ -386,6 +402,9 @@ function patchMainActivityEdgeToEdge(androidDir) {
     const pageFinished = replaceOptional(content, OFFICIAL_ON_PAGE_FINISHED, EDGE_TO_EDGE_ON_PAGE_FINISHED);
     content = pageFinished.content;
     fileChanged = fileChanged || pageFinished.changed;
+    const pageFinishedOverlay = replaceOptional(content, OFFICIAL_ON_PAGE_FINISHED_OVERLAY, EDGE_TO_EDGE_ON_PAGE_FINISHED_OVERLAY);
+    content = pageFinishedOverlay.content;
+    fileChanged = fileChanged || pageFinishedOverlay.changed;
     const bootClient = replaceOptional(content, OFFICIAL_BOOT_WEBVIEW_CLIENT, EDGE_TO_EDGE_BOOT_WEBVIEW_CLIENT);
     content = bootClient.content;
     fileChanged = fileChanged || bootClient.changed;

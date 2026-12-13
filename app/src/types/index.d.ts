@@ -22,6 +22,10 @@ type TEventBus = "ws-main" | "sync-start" | "sync-end" | "sync-fail" |
     "lock-screen" |
     "mobile-keyboard-show" | "mobile-keyboard-hide" |
     "code-language-update" | "code-language-change" |
+    "flashcard-review-session-started" | "flashcard-review-card-shown" |
+    "flashcard-review-answer-revealed" | "flashcard-review-rating-submitted" |
+    "flashcard-review-rating-completed" | "flashcard-review-undone" |
+    "flashcard-review-session-ended" |
     "kernel-plugin-state-change" |
     "before-show-tooltip" | "before-hide-tooltip" |
     "common-menu-open" | "common-menu-closed"
@@ -259,6 +263,10 @@ interface Window {
     };
     __siyuanAndroidSafeArea?: (insets: {top: number, right: number, bottom: number, left: number}) => void
     __siyuanAndroidSafeAreaQueue?: {top: number, right: number, bottom: number, left: number}
+    SiYuanHarmonyWindowControls?: {
+        connect(): string
+        setDragArea(left: number, top: number, right: number, bottom: number): void
+    };
     handleSaveExportFileResult(requestID: string, resultJSON: string): void
 
     Protyle: import("../protyle/method").default;

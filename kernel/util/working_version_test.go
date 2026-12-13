@@ -7,11 +7,17 @@ package util
 import "testing"
 
 func TestForkReleaseVersionOrdering(t *testing.T) {
-	if Ver != "3.8.12.1" {
-		t.Fatalf("Ver = %q, want 3.8.12.1", Ver)
+	if Ver != "3.9.0.1" {
+		t.Fatalf("Ver = %q, want 3.9.0.1", Ver)
 	}
-	if !IsReleaseVer("3.8.12.1") || !IsReleaseVer("3.8.12") || !IsReleaseVer("3.8.9.2") || IsReleaseVer("3.8.12-beta.1") {
+	if !IsReleaseVer("3.9.0.1") || !IsReleaseVer("3.9.0") || !IsReleaseVer("3.8.12.1") || IsReleaseVer("3.9.0-beta.1") {
 		t.Fatal("unexpected release-version classification")
+	}
+	if got := CompareAppVer("3.9.0", "3.9.0.1"); got >= 0 {
+		t.Fatalf("3.9.0 compared with 3.9.0.1 = %d, want negative", got)
+	}
+	if got := CompareAppVer("3.9.0.1", "3.9.1"); got >= 0 {
+		t.Fatalf("3.9.0.1 compared with 3.9.1 = %d, want negative", got)
 	}
 	if got := CompareAppVer("3.8.12", "3.8.12.1"); got >= 0 {
 		t.Fatalf("3.8.12 compared with 3.8.12.1 = %d, want negative", got)
